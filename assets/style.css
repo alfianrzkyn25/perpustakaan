@@ -109,15 +109,20 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 24, 
 
 /* ---------- Sampul & kartu buku ---------- */
 .cover {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    width: 100%; aspect-ratio: 16 / 9; overflow: hidden; color: #fff;
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    width: 100%; aspect-ratio: 3 / 4; padding: 1rem .9rem 1rem 1.35rem; overflow: hidden;
+    color: #fff; text-align: left;
 }
 .cover::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .5rem; background: rgba(0, 0, 0, .2); }
-.cover-inisial {
-    font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 2.4rem;
-    letter-spacing: .06em; line-height: 1; opacity: .95;
+.cover-judul {
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.05rem; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
-.cover-foto { object-fit: cover; object-position: top; padding: 0; }
+.cover-penulis {
+    font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; opacity: .92;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cover-foto { object-fit: cover; padding: 0; }
 .cover-0 { background: linear-gradient(160deg, #2b5d9b, #1b3b66); }
 .cover-1 { background: linear-gradient(160deg, #2f7d6d, #1d5247); }
 .cover-2 { background: linear-gradient(160deg, #8a4b2f, #5c2f1b); }
@@ -126,8 +131,9 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 24, 
 .cover-5 { background: linear-gradient(160deg, #3d6b2f, #264420); }
 .cover-6 { background: linear-gradient(160deg, #3b4a63, #222c3d); }
 .cover-7 { background: linear-gradient(160deg, #a0622a, #6e3f15); }
-.cover-besar { aspect-ratio: 3 / 4; border-radius: 12px; max-width: 240px; margin-inline: auto; }
-.cover-besar .cover-inisial { font-size: 4rem; }
+.cover-besar { border-radius: 12px; max-width: 280px; margin-inline: auto; padding: 1.5rem 1.25rem 1.5rem 1.75rem; }
+.cover-besar .cover-judul { font-size: 1.45rem; -webkit-line-clamp: 6; }
+.cover-besar .cover-penulis { font-size: .8rem; }
 
 .buku-card-link { display: block; height: 100%; color: inherit; text-decoration: none; border-radius: 14px; }
 .buku-card-link:hover { color: inherit; }
@@ -135,11 +141,52 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 24, 
 .buku-card .cover { border-radius: 0; }
 .buku-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 24, 40, .12) !important; }
 .buku-card .judul {
-    font-size: .95rem; font-weight: 600; line-height: 1.3; min-height: 2.6em; margin-bottom: .25rem;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1rem; font-weight: 700; line-height: 1.3; min-height: 2.6em; margin-bottom: .25rem;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .stat, .buku-card { transition: none; }
     a.stat:hover, .buku-card:hover { transform: none; }
+}
+
+/* ---------- Judul ala katalog pustaka (serif, mirip sampul buku) ---------- */
+.judul-buku {
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 700;
+    font-size: 1.7rem; line-height: 1.25;
+}
+.penulis-buku { color: var(--teks-redup); font-size: .95rem; }
+.rating-teks { color: var(--teks-redup); font-size: .9rem; }
+
+/* ---------- Bintang rating ---------- */
+:root { --bintang: #eab308; }
+.bintang {
+    position: relative; display: inline-block; font-size: .95rem; line-height: 1;
+    letter-spacing: .12em; white-space: nowrap;
+}
+.bintang-besar { font-size: 1.15rem; }
+.bintang-dasar { color: var(--garis); }
+.bintang-isi {
+    position: absolute; inset: 0 auto 0 0; overflow: hidden; width: 0;
+    color: var(--bintang); white-space: nowrap;
+}
+
+/* Pemilih bintang (form kirim rating): 5 radio tersembunyi + label bintang, urutan dibalik agar hover alami */
+.bintang-pilih { display: inline-flex; flex-direction: row-reverse; gap: .1em; border: 0; padding: 0; margin: 0; }
+.bintang-pilih input { position: absolute; opacity: 0; width: 0; height: 0; }
+.bintang-pilih label {
+    font-size: 1.8rem; line-height: 1; color: var(--garis); cursor: pointer; transition: color .1s ease;
+}
+.bintang-pilih label:hover,
+.bintang-pilih label:hover ~ label,
+.bintang-pilih input:checked ~ label { color: var(--bintang); }
+.bintang-pilih input:focus-visible + label { outline: 2px solid var(--biru); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- Ulasan pembaca ---------- */
+.ulasan-item { background: #fff; padding: 1rem 1.1rem; }
+.avatar-bulat {
+    flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    background: var(--biru); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
 }

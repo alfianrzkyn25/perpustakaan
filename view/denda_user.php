@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__ . '/../controller/c_guard.php';
 wajib_login('user');
-include_once '../controller/c_denda_user.php'; // menyediakan $resDendaUser; memproses bayar denda
+include_once __DIR__ . '/../controller/c_denda_user.php'; // menyediakan $resDendaUser; memproses bayar denda
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -11,7 +11,7 @@ include_once '../controller/c_denda_user.php'; // menyediakan $resDendaUser; mem
     <title>E-Perpus - Denda</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= aset('style.css'); ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(app_url('assets/style.css'), ENT_QUOTES, 'UTF-8'); ?>?v=20261218">
 </head>
 <body>
 <?php $nav_aktif = 'denda'; include __DIR__ . '/partials/navbar.php'; ?>

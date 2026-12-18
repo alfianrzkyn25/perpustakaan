@@ -211,6 +211,23 @@ INSERT INTO `pengembalian` (`id_pengembalian`, `id_transaksi`, `tanggal_kembali`
 (7, 12, '2026-04-22', 0, 0, '', '2026-04-22 04:57:28'),
 (8, 5, '2026-04-22', 32, 64000, '', '2026-04-22 04:58:35');
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ulasan`
+--
+
+CREATE TABLE `ulasan` (
+  `id_ulasan` int NOT NULL,
+  `id_buku` int NOT NULL,
+  `id_anggota` int NOT NULL,
+  `rating` tinyint UNSIGNED NOT NULL,
+  `komentar` text COLLATE utf8mb4_general_ci,
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `diubah_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `chk_ulasan_rating` CHECK (`rating` BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -253,6 +270,14 @@ ALTER TABLE `pengembalian`
   ADD UNIQUE KEY `id_transaksi` (`id_transaksi`);
 
 --
+-- Indexes for table `ulasan`
+--
+ALTER TABLE `ulasan`
+  ADD PRIMARY KEY (`id_ulasan`),
+  ADD UNIQUE KEY `satu_ulasan_per_anggota` (`id_buku`,`id_anggota`),
+  ADD KEY `id_anggota` (`id_anggota`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -287,6 +312,12 @@ ALTER TABLE `pengembalian`
   MODIFY `id_pengembalian` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
+-- AUTO_INCREMENT for table `ulasan`
+--
+ALTER TABLE `ulasan`
+  MODIFY `id_ulasan` int NOT NULL AUTO_INCREMENT;
+
+--
 -- Constraints for dumped tables
 --
 
@@ -309,6 +340,13 @@ ALTER TABLE `peminjaman`
 --
 ALTER TABLE `pengembalian`
   ADD CONSTRAINT `pengembalian_ibfk_1` FOREIGN KEY (`id_transaksi`) REFERENCES `peminjaman` (`id_peminjaman`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `ulasan`
+--
+ALTER TABLE `ulasan`
+  ADD CONSTRAINT `ulasan_ibfk_1` FOREIGN KEY (`id_buku`) REFERENCES `buku` (`id_buku`) ON DELETE CASCADE,
+  ADD CONSTRAINT `ulasan_ibfk_2` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

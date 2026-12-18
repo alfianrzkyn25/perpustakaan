@@ -20,7 +20,8 @@ function cari_buku(mysqli $conn, string $q, int $halaman = 1): array {
     $limit  = BUKU_PER_HALAMAN;
     $offset = ($halaman - 1) * $limit;
 
-    $st = $conn->prepare("SELECT * FROM buku" . $where . " ORDER BY judul ASC LIMIT ? OFFSET ?");
+    $sqlRating = " LEFT JOIN (SELECT id_buku, AVG(rating) AS rating_rata, COUNT(*) AS rating_jumlah FROM ulasan GROUP BY id_buku) u ON u.id_buku = buku.id_buku";
+    $st = $conn->prepare("SELECT buku.*, COALESCE(u.rating_rata, 0) AS rating_rata, COALESCE(u.rating_jumlah, 0) AS rating_jumlah FROM buku" . $sqlRating . $where . " ORDER BY judul ASC LIMIT ? OFFSET ?");
     if ($q !== '') {
         $st->bind_param('sssii', $like, $like, $like, $limit, $offset);
     } else {

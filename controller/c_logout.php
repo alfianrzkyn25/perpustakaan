@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../models/m_path.php';
 session_start();
 
 // Cek apakah aksi logout
@@ -9,11 +10,11 @@ if (isset($_GET['aksi']) && $_GET['aksi'] == 'logout') {
     session_destroy();
 
     // Redirect
-    header('Location: ../view/login.php?status=logout_sukses');
+    header('Location: ' . app_url('view/login.php') . '?status=logout_sukses');
     exit();
 }
 
 // fallback 
-header('Location: ../view/login.php');
+header('Location: ' . app_url('view/login.php'));
 exit();
 ?>

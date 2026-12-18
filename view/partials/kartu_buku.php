@@ -6,7 +6,10 @@
         <?= cover_buku($row); ?>
         <div class="card-body">
             <h2 class="judul"><?= htmlspecialchars($row['judul']); ?></h2>
-            <p class="text-muted small mb-2 text-truncate"><?= htmlspecialchars($row['penulis']); ?></p>
+            <p class="text-muted small mb-1 text-truncate"><?= htmlspecialchars($row['penulis']); ?></p>
+            <?php if (isset($row['rating_jumlah'])): ?>
+                <div class="mb-2"><?= bintang_html((float)$row['rating_rata'], (int)$row['rating_jumlah']); ?></div>
+            <?php endif; ?>
             <?php if ($row['stok'] > 0): ?>
                 <span class="badge bg-success-subtle text-success-emphasis">Tersedia: <?= (int)$row['stok']; ?></span>
             <?php else: ?>

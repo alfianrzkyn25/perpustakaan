@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../models/m_path.php';
+
 // Gerbang akses. Panggil wajib_login('admin'|'user') di baris pertama halaman DAN controller
 // yang bisa dibuka lewat URL: view hanya tampilan, controller-lah yang mengubah data.
 if (session_status() === PHP_SESSION_NONE) {
@@ -9,8 +11,7 @@ if (session_status() === PHP_SESSION_NONE) {
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
 function url_login(): string {
-    // Semua halaman & controller ada 1 level di bawah root app, jadi login = ../view/login.php
-    return rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/') . '/view/login.php';
+    return app_url('view/login.php');
 }
 
 function wajib_login(string $role): void {
@@ -20,7 +21,7 @@ function wajib_login(string $role): void {
     }
     if ($_SESSION['role'] !== $role) {
         $home = $_SESSION['role'] === 'admin' ? 'dashboard.php' : 'dashboard_user.php';
-        $base = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/') . '/view/' . $home;
+        $base = app_url('view/' . $home);
         http_response_code(403);
         echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
            . '<title>Tidak ada akses</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>'
@@ -60,23 +61,29 @@ function rupiah(int $n): string {
     return 'Rp ' . number_format($n, 0, ',', '.');
 }
 
-// Sampul buku. Tanpa foto, dibuat dari warna yang tetap untuk tiap buku (berdasarkan id) dan inisial judulnya.
-// Judul dan penulis ditulis di teks sebelahnya, jadi sampul sengaja tidak mengulangnya (dekoratif, tidak dibacakan).
+// Sampul buku. Tanpa foto, dibuat dari warna yang tetap untuk tiap buku (berdasarkan id).
+// Dekoratif: judul dan penulis selalu ada sebagai teks di dekatnya, jadi tidak dibacakan dua kali.
 function cover_buku(array $b, string $kelas = ''): string {
     $foto = $b['foto'] ?? '';
     if ($foto !== '' && file_exists(__DIR__ . '/../assets/uploads/buku/' . $foto)) {
-        return '<img src="../assets/uploads/buku/' . htmlspecialchars($foto) . '" alt="" class="cover cover-foto ' . $kelas . '">';
-    }
-    $abaikan = ['untuk', 'dan', 'dari', 'yang', 'the', 'of', 'ke', 'di'];
-    $inisial = '';
-    foreach (preg_split('/[^\p{L}\p{N}]+/u', $b['judul'], -1, PREG_SPLIT_NO_EMPTY) as $kata) {
-        if (in_array(strtolower($kata), $abaikan, true)) { continue; }
-        preg_match('/./u', $kata, $m);
-        $inisial .= strtoupper($m[0]);
-        if (strlen($inisial) >= 2) { break; }
+        return '<img src="' . htmlspecialchars(app_url('assets/uploads/buku/' . rawurlencode($foto)), ENT_QUOTES, 'UTF-8') . '" alt="" class="cover cover-foto ' . htmlspecialchars($kelas, ENT_QUOTES, 'UTF-8') . '">';
     }
     return '<div class="cover cover-' . ((int)$b['id_buku'] % 8) . ' ' . $kelas . '" aria-hidden="true">'
-         . '<span class="cover-inisial">' . htmlspecialchars($inisial) . '</span></div>';
+         . '<span class="cover-judul">' . htmlspecialchars($b['judul']) . '</span>'
+         . '<span class="cover-penulis">' . htmlspecialchars($b['penulis']) . '</span></div>';
+}
+
+// Bintang rating (0-5, boleh pecahan). $jumlah = banyak ulasan, untuk teks "Belum ada rating".
+function bintang_html(?float $rata, int $jumlah = 0, string $kelas = '', ?string $labelOverride = null): string {
+    $rata = max(0, min(5, (float)$rata));
+    $persen = $jumlah > 0 ? round(($rata / 5) * 100, 1) : 0;
+    $label = $labelOverride ?? ($jumlah > 0
+        ? number_format($rata, 1, ',', '.') . ' dari 5 (' . $jumlah . ' ulasan)'
+        : 'Belum ada rating');
+    return '<span class="bintang ' . $kelas . '" role="img" aria-label="' . htmlspecialchars($label) . '">'
+         . '<span class="bintang-dasar" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>'
+         . '<span class="bintang-isi" aria-hidden="true" style="width:' . $persen . '%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>'
+         . '</span>';
 }
 
 // Label tenggat: sisa hari negatif = terlambat. Warna selalu ditemani teks.
@@ -85,11 +92,4 @@ function label_tenggat(int $sisa): string {
     if ($sisa === 0) return '<span class="badge text-bg-warning">Jatuh tempo hari ini</span>';
     if ($sisa <= 2)  return '<span class="badge text-bg-warning">Sisa ' . $sisa . ' hari</span>';
     return '<span class="badge text-bg-primary">Sisa ' . $sisa . ' hari</span>';
-}
-
-// Alamat file di assets/ dengan versi dari isinya. Saat CSS berubah, alamatnya ikut berubah,
-// jadi browser/CDN hosting tidak menampilkan HTML baru dengan CSS lama yang tersimpan di cache.
-function aset(string $file): string {
-    $path = __DIR__ . '/../assets/' . $file;
-    return '../assets/' . $file . (is_file($path) ? '?v=' . substr(md5_file($path), 0, 8) : '');
 }

@@ -1,5 +1,6 @@
 <?php
-// include_once '../models/m_koneksi.php';
+require_once __DIR__ . '/../models/m_path.php';
+// include_once __DIR__ . '/../models/m_koneksi.php';
 // if ($conn->connect_error) {
 //     die("Koneksi gagal: " . $conn->connect_error);
 // }
@@ -90,7 +91,7 @@ session_start();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login/Signup Form</title>
-    <link rel="stylesheet" href="../assets/warna.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars(app_url('assets/warna.css'), ENT_QUOTES, 'UTF-8'); ?>?v=20261218">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <style>
         .error-msg { color: red; text-align: center; margin-bottom: 10px; }
@@ -103,7 +104,7 @@ session_start();
 
     <div class="form-box login">
         <!-- FIX: action ke login.php -->
-        <form action="../controller/c_auth.php" method="POST"> 
+        <form action="<?= htmlspecialchars(app_url('controller/c_auth.php'), ENT_QUOTES, 'UTF-8'); ?>" method="POST"> 
             <h1>Login</h1>
             
             <?php $status = $_GET['status'] ?? ''; ?>
@@ -143,7 +144,7 @@ session_start();
     </div>
     
     <div class="form-box register">
-        <form action="../controller/c_auth.php" method="POST">
+        <form action="<?= htmlspecialchars(app_url('controller/c_auth.php'), ENT_QUOTES, 'UTF-8'); ?>" method="POST">
             <h1>Registration</h1>
 
             <?php //if ($register_error): ?>
@@ -185,7 +186,7 @@ session_start();
 
 </div>
 
-<script src="login_from.js"></script>
+<script src="<?= htmlspecialchars(app_url('view/login_from.js'), ENT_QUOTES, 'UTF-8'); ?>?v=20261218"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
