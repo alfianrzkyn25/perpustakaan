@@ -228,6 +228,32 @@ CREATE TABLE `ulasan` (
   CONSTRAINT `chk_ulasan_rating` CHECK (`rating` BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ulasan_suka`
+--
+
+CREATE TABLE `ulasan_suka` (
+  `id_ulasan` int NOT NULL,
+  `id_anggota` int NOT NULL,
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ulasan_komentar`
+--
+
+CREATE TABLE `ulasan_komentar` (
+  `id_komentar` int NOT NULL,
+  `id_ulasan` int NOT NULL,
+  `id_anggota` int NOT NULL,
+  `komentar` text COLLATE utf8mb4_general_ci NOT NULL,
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -278,6 +304,21 @@ ALTER TABLE `ulasan`
   ADD KEY `id_anggota` (`id_anggota`);
 
 --
+-- Indexes for table `ulasan_suka`
+--
+ALTER TABLE `ulasan_suka`
+  ADD PRIMARY KEY (`id_ulasan`,`id_anggota`),
+  ADD KEY `id_anggota` (`id_anggota`);
+
+--
+-- Indexes for table `ulasan_komentar`
+--
+ALTER TABLE `ulasan_komentar`
+  ADD PRIMARY KEY (`id_komentar`),
+  ADD KEY `id_ulasan` (`id_ulasan`),
+  ADD KEY `id_anggota` (`id_anggota`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -318,6 +359,12 @@ ALTER TABLE `ulasan`
   MODIFY `id_ulasan` int NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `ulasan_komentar`
+--
+ALTER TABLE `ulasan_komentar`
+  MODIFY `id_komentar` int NOT NULL AUTO_INCREMENT;
+
+--
 -- Constraints for dumped tables
 --
 
@@ -347,6 +394,20 @@ ALTER TABLE `pengembalian`
 ALTER TABLE `ulasan`
   ADD CONSTRAINT `ulasan_ibfk_1` FOREIGN KEY (`id_buku`) REFERENCES `buku` (`id_buku`) ON DELETE CASCADE,
   ADD CONSTRAINT `ulasan_ibfk_2` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `ulasan_suka`
+--
+ALTER TABLE `ulasan_suka`
+  ADD CONSTRAINT `ulasan_suka_ibfk_1` FOREIGN KEY (`id_ulasan`) REFERENCES `ulasan` (`id_ulasan`) ON DELETE CASCADE,
+  ADD CONSTRAINT `ulasan_suka_ibfk_2` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `ulasan_komentar`
+--
+ALTER TABLE `ulasan_komentar`
+  ADD CONSTRAINT `ulasan_komentar_ibfk_1` FOREIGN KEY (`id_ulasan`) REFERENCES `ulasan` (`id_ulasan`) ON DELETE CASCADE,
+  ADD CONSTRAINT `ulasan_komentar_ibfk_2` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -190,3 +190,40 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 24, 
     background: var(--biru); color: #fff; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
 }
+
+/* ---------- Halaman detail buku: tema gelap ala Literal ---------- */
+.detail-gelap { background: #121214; color: #d4d4d8; }
+.detail-gelap main { min-height: calc(100vh - 56px); }
+.detail-gelap .breadcrumb-item a { color: #93c5fd; }
+.detail-gelap .breadcrumb-item.active { color: #71717a; }
+.detail-gelap .breadcrumb-item + .breadcrumb-item::before { color: #52525b; }
+
+.detail-gelap .card, .detail-gelap .ulasan-item {
+    background: #18181b !important; border: 1px solid #27272a !important; box-shadow: none !important;
+}
+
+.detail-gelap .judul-buku, .detail-gelap h2, .detail-gelap h3, .detail-gelap .text-body { color: #fafafa !important; }
+.detail-gelap .penulis-buku, .detail-gelap .rating-teks,
+.detail-gelap .text-muted, .detail-gelap .ulasan-item .text-muted { color: #9a9aa3 !important; }
+.detail-gelap .bintang-dasar { color: #3f3f46; }
+
+.detail-gelap .table { --bs-table-bg: transparent; background-color: transparent; }
+.detail-gelap .table > :not(caption) > * > * { background-color: transparent !important; }
+.detail-gelap table th { color: #9a9aa3; }
+.detail-gelap table td { color: #e4e4e7; }
+
+.detail-gelap .form-control { background: #1c1c1f; border-color: #3f3f46; color: #fafafa; }
+.detail-gelap .form-control:focus { background: #1c1c1f; border-color: #eab308; color: #fafafa; box-shadow: none; }
+.detail-gelap .form-control::placeholder { color: #71717a; }
+
+.detail-gelap .btn-outline-secondary { color: #d4d4d8; border-color: #3f3f46; }
+.detail-gelap .btn-outline-secondary:hover { background: #27272a; color: #fff; border-color: #52525b; }
+.detail-gelap .btn-primary {
+    --bs-btn-bg: #eab308; --bs-btn-border-color: #eab308; color: #18181b;
+    --bs-btn-hover-bg: #ca9a06; --bs-btn-hover-border-color: #ca9a06;
+}
+.detail-gelap .btn-primary:hover, .detail-gelap .btn-primary:focus { color: #18181b; }
+
+.detail-gelap .alert-danger { background: #3f1d1d; color: #fecaca; border-color: #7f1d1d; }
+.detail-gelap .alert-success { background: #14301d; color: #bbf7d0; border-color: #166534; }
+.detail-gelap .btn-close { filter: invert(1); }

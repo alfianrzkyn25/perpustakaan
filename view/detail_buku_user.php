@@ -9,6 +9,7 @@ $data = null;
 $rating = ['rata' => 0, 'jumlah' => 0];
 $ulasanSaya = null;
 $semuaUlasan = null;
+$statPinjam = ['sedang' => 0, 'selesai' => 0];
 
 if ($id) {
     $idEsc = mysqli_real_escape_string($conn, $id);
@@ -18,6 +19,7 @@ if ($id) {
     if ($data) {
         $rating = ringkasan_rating($conn, (int)$id);
         $semuaUlasan = daftar_ulasan($conn, (int)$id);
+        $statPinjam = statistik_peminjaman_buku($conn, (int)$id);
         if (!empty($_SESSION['id_anggota'])) {
             $ulasanSaya = ulasan_milik_saya($conn, (int)$id, (int)$_SESSION['id_anggota']);
         }
@@ -33,9 +35,9 @@ if ($id) {
     <title>E-Perpus - Detail Buku</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= htmlspecialchars(app_url('assets/style.css'), ENT_QUOTES, 'UTF-8'); ?>?v=20261218">
+    <link rel="stylesheet" href="<?= htmlspecialchars(app_url('assets/style.css'), ENT_QUOTES, 'UTF-8'); ?>?v=20261221">
 </head>
-<body>
+<body class="detail-gelap">
 
 <?php $nav_aktif = 'buku'; include __DIR__ . '/partials/navbar.php'; ?>
 
@@ -70,13 +72,18 @@ if ($id) {
                         <h1 class="judul-buku mb-1"><?= htmlspecialchars($data['judul']); ?></h1>
                         <p class="penulis-buku mb-3"><?= htmlspecialchars($data['penulis']); ?><?php if (!empty($data['tahun_terbit'])): ?> &middot; <?= htmlspecialchars($data['tahun_terbit']); ?><?php endif; ?></p>
 
-                        <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
                             <?= bintang_html($rating['rata'], $rating['jumlah'], 'bintang-besar'); ?>
                             <span class="rating-teks">
                                 <?= $rating['jumlah'] > 0
                                     ? number_format($rating['rata'], 1, ',', '.') . ' &middot; ' . $rating['jumlah'] . ' ulasan'
                                     : 'Belum ada ulasan'; ?>
                             </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-4 mb-4 text-muted small">
+                            <span><strong class="text-body"><?= $statPinjam['sedang']; ?></strong> sedang dipinjam</span>
+                            <span><strong class="text-body"><?= $statPinjam['selesai']; ?></strong> selesai dipinjam</span>
                         </div>
 
                         <table class="table table-borderless mb-4" style="max-width: 480px;">
@@ -157,8 +164,13 @@ if ($id) {
 
             <?php if ($semuaUlasan && $semuaUlasan->num_rows > 0): ?>
                 <div class="list-group">
-                    <?php while ($u = $semuaUlasan->fetch_assoc()): ?>
-                        <div class="list-group-item ulasan-item border-0 shadow-sm mb-2 rounded-3">
+                    <?php while ($u = $semuaUlasan->fetch_assoc()):
+                        $idUlasan = (int)$u['id_ulasan'];
+                        $sukaCount = jumlah_suka($conn, $idUlasan);
+                        $akuSuka = !empty($_SESSION['id_anggota']) && sudah_suka($conn, $idUlasan, (int)$_SESSION['id_anggota']);
+                        $komentarUlasan = daftar_komentar_ulasan($conn, $idUlasan);
+                    ?>
+                        <div class="list-group-item ulasan-item border-0 shadow-sm mb-2 rounded-3" id="ulasan-<?= $idUlasan; ?>">
                             <div class="d-flex gap-3">
                                 <div class="avatar-bulat" aria-hidden="true"><?= strtoupper(substr($u['username'], 0, 1)); ?></div>
                                 <div class="flex-grow-1">
@@ -172,6 +184,37 @@ if ($id) {
                                     <?php if (!empty($u['komentar'])): ?>
                                         <p class="mb-0 mt-2"><?= nl2br(htmlspecialchars($u['komentar'])); ?></p>
                                     <?php endif; ?>
+
+                                    <div class="d-flex align-items-center gap-3 mt-2">
+                                        <form action="detail_buku_user.php?id=<?= (int)$data['id_buku']; ?>#ulasan-<?= $idUlasan; ?>" method="POST" class="d-inline m-0">
+                                            <input type="hidden" name="id_ulasan" value="<?= $idUlasan; ?>">
+                                            <input type="hidden" name="id_buku" value="<?= (int)$data['id_buku']; ?>">
+                                            <button type="submit" name="toggle_suka" class="btn btn-sm <?= $akuSuka ? 'btn-primary' : 'btn-outline-secondary'; ?>">
+                                                <?= $akuSuka ? 'Disukai' : 'Suka'; ?><?= $sukaCount > 0 ? ' &middot; ' . $sukaCount : ''; ?>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#komentar-<?= $idUlasan; ?>">
+                                            Komentar<?= $komentarUlasan->num_rows > 0 ? ' &middot; ' . $komentarUlasan->num_rows : ''; ?>
+                                        </button>
+                                    </div>
+
+                                    <div class="collapse mt-2" id="komentar-<?= $idUlasan; ?>">
+                                        <?php if ($komentarUlasan->num_rows > 0): ?>
+                                            <?php while ($k = $komentarUlasan->fetch_assoc()): ?>
+                                                <div class="small border-top pt-2 mt-2">
+                                                    <span class="fw-semibold"><?= htmlspecialchars($k['username']); ?></span>
+                                                    <span class="text-muted"> &middot; <?= tgl_id($k['dibuat_pada']); ?></span>
+                                                    <p class="mb-0"><?= nl2br(htmlspecialchars($k['komentar'])); ?></p>
+                                                </div>
+                                            <?php endwhile; ?>
+                                        <?php endif; ?>
+                                        <form action="detail_buku_user.php?id=<?= (int)$data['id_buku']; ?>#ulasan-<?= $idUlasan; ?>" method="POST" class="d-flex gap-2 mt-2">
+                                            <input type="hidden" name="id_ulasan" value="<?= $idUlasan; ?>">
+                                            <input type="hidden" name="id_buku" value="<?= (int)$data['id_buku']; ?>">
+                                            <input type="text" name="komentar_ulasan" class="form-control form-control-sm" maxlength="500" placeholder="Tulis komentar&hellip;" required>
+                                            <button type="submit" name="kirim_komentar_ulasan" class="btn btn-sm btn-primary">Kirim</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
